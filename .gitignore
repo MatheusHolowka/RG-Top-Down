@@ -1,0 +1,5 @@
+# Godot 4 cache & local artifacts
+.godot/
+.import/
+*.translation
+export_presets.cfg

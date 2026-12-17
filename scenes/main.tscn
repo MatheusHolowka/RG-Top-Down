@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_builder.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Shader" path="res://shaders/ascii_post.gdshader" id="3_ascii"]
+[ext_resource type="Script" path="res://scripts/ascii_controller.gd" id="4_ascii_ctrl"]
+[ext_resource type="Script" path="res://scripts/hud_controller.gd" id="5_hud"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.42
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ascii"]
+shader = ExtResource("3_ascii")
+shader_parameter/world_cell_size = Vector2(6, 8)
+shader_parameter/char_cell_size = Vector2(4, 5)
+shader_parameter/brightness = 1.35
+shader_parameter/char_brightness = 1.4
+shader_parameter/enabled = true
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.85, 0.5)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 18, 18, 18)
+cull_mask = 3
+projection = 1
+current = true
+size = 14.0
+near = 0.05
+far = 150.0
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+script = ExtResource("4_ascii_ctrl")
+
+[node name="AsciiOverlay" type="ColorRect" parent="PostProcessLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_ascii")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("5_hud")
